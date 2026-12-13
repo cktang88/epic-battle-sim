@@ -87,7 +87,7 @@ test('outcome credit caps the final score without changing the point breakdown',
   ], { order: 'surrender', grading: { losses: 1, physical: 0, outcome_checks: ids } });
   const render = await panelRenderer();
   assert.match(render(live.summary), /provisional/);
-  assert.doesNotMatch(render(live.summary), /capped|outcome cap|weighted/);
+  assert.doesNotMatch(render(live.summary), /capped|outcome cap|weighted|Outcome ·/);
   // Of 900 men, all were captured and none were killed. The two
   // half-credit outcomes tie despite different weights and points.
   const r = end.summary;
@@ -96,13 +96,18 @@ test('outcome credit caps the final score without changing the point breakdown',
   near(r.checks.reduce((total, c) => total + c.points_earned, 0), r.weighted_fidelity);
   near(r.outcome_ceiling, 50);
   near(r.fidelity, 50);
-  const heading = render(r).split('</summary>')[0];
+  const html = render(r);
+  const heading = html.split('</summary>')[0];
   assert.match(heading, /50\.0% capped/);
   assert.match(heading, /58\.3% weighted/);
   assert.match(heading, /outcome cap/);
   assert.match(heading, /prisoners/);
   assert.match(heading, /all_losses/);
   assert.doesNotMatch(heading, /deaths/);
+  assert.match(html, /lowest outcome credit sets the ceiling/);
+  assert.equal(html.match(/Outcome · 50\.0% credit/g)?.length, 2);
+  assert.match(html, /Outcome · 100\.0% credit/);
+  assert.ok(html.includes(`50.0% credit<br>${r.checks[0].measured}`));
 });
 
 test('only the named outcome can cap a score, including at zero', { skip }, async () => {
@@ -125,6 +130,8 @@ test('only the named outcome can cap a score, including at zero', { skip }, asyn
     } else {
       assert.match(html, /25\.0% weighted/);
       assert.doesNotMatch(html, /capped|outcome cap/);
+      assert.match(html, /Outcome · 50\.0% credit/);
+      assert.doesNotMatch(html, /Outcome · 0\.0% credit/);
     }
   }
 });
@@ -277,11 +284,14 @@ test('viewer changes provisional raw counts to weighted points on completion', {
   const provisional = render(live.summary);
   assert.ok(provisional.includes(`Raw ${raw}`));
   assert.match(provisional, /provisional/);
+  assert.match(provisional, /<th>Grade<\/th>/);
   assert.doesNotMatch(provisional, /weighted|Earned \/ max/);
   const final = render(end.summary);
   assert.match(final, /82\.9% weighted/);
   assert.ok(final.includes(`Raw count includes all checks, with ${raw}`));
   assert.match(final, /Earned \/ max/);
+  assert.match(final, /relative weights of 3, 2 and 1/);
+  assert.doesNotMatch(final, /ceiling|Outcome ·/);
   assert.match(final, /twice_tol<\/td><td class="points">4\.17 \/ 8\.33</);
   assert.match(final, /one_sigma<\/td><td class="points">15\.16 \/ 25\.00</);
   assert.match(final, /setup<\/td><td class="points">—</);

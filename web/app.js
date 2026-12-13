@@ -827,26 +827,28 @@ function updateSidePanel() {
     const open = $('checks').querySelector('details')?.open ? ' open' : '';
     const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
     const scored = Number.isFinite(r.fidelity);
+    const outcomes = scored && r.outcome_checks?.length ? r.checks.filter(c => r.outcome_checks.includes(c.id)) : [];
     const capped = scored && r.outcome_ceiling < r.weighted_fidelity;
     const raw = `${npass} / ${r.checks.length} passing`;
     let heading = scored ? `Battle fidelity <span class="pill">${r.fidelity.toFixed(1)}% ${capped ? 'capped' : 'weighted'}</span>`
       : `Historical checks <span class="pill">Raw ${raw}</span>`;
     if (capped) {
       // Compare credit, since the same outcome can be worth different numbers of points.
-      const outcomes = r.checks.filter(c => r.outcome_checks.includes(c.id));
       const lowest = Math.min(...outcomes.map(c => c.closeness));
       const limits = outcomes.filter(c => c.closeness === lowest)
         .map(c => `<b title="${escape(c.measured)}">${escape(c.id)}</b>`).join(', ');
       heading += `<span class="note" style="display:block;overflow-wrap:anywhere">${r.weighted_fidelity.toFixed(1)}% weighted. The ${r.outcome_ceiling.toFixed(1)}% outcome cap came from ${limits}.</span>`;
     }
-    const note = scored ? `Points are weighted by aspect and grade${capped ? ' before the cap' : ''}. Raw count includes all checks, with ${raw}. A dash marks an unscored check.`
+    const note = scored ? `Raw count includes all checks, with ${raw}. Checks can earn partial credit. A dash marks an unscored check.`
       : 'Passes are provisional until the battle ends.';
-    const header = scored ? '<thead><tr><th colspan="3">Check</th><th>Earned / max</th></tr></thead>' : '';
+    const rule = outcomes.length ? '<p class="note">Points add up to the weighted score. The lowest outcome credit sets the ceiling for final fidelity.</p>' : '';
+    const header = `<thead><tr><th>Grade</th><th colspan="2">Check</th>${scored ? '<th>Earned / max</th>' : ''}</tr></thead>`;
     const rows = r.checks.map(c => {
       const points = scored ? `<td class="points">${c.weight_points > 0 ? `${c.points_earned.toFixed(2)} / ${c.weight_points.toFixed(2)}` : '—'}</td>` : '';
-      return `<tr><td class="g">${escape(c.grade)}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${escape(c.desc)}">${escape(c.id)}</td>${points}</tr>`;
+      const outcome = outcomes.includes(c) ? `<br><span class="note">Outcome · ${(100 * c.closeness).toFixed(1)}% credit<br>${escape(c.measured)}</span>` : '';
+      return `<tr><td class="g">${escape(c.grade)}</td><td style="color:${c.pass ? '#7cc47f' : '#e5776a'}">${c.pass ? '✔' : '✘'}</td><td title="${escape(c.desc)}">${escape(c.id)}${outcome}</td>${points}</tr>`;
     }).join('');
-    $('checks').innerHTML = `<details${open}><summary>${heading}</summary><p class="note">${note}</p><table>${header}<tbody>${rows}</tbody></table></details>`;
+    $('checks').innerHTML = `<details${open}><summary>${heading}</summary>${rule}<p class="note">${note} Grades A, B and C give checks relative weights of 3, 2 and 1 within each aspect.</p><table>${header}<tbody>${rows}</tbody></table></details>`;
   }
   if (selected >= 0 && snapshot.inspect?.index === selected) {
     const e = snapshot.inspect.data;
