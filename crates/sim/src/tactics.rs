@@ -2850,6 +2850,15 @@ impl World {
             let charge_r = if horse { self.tun.cav_charge_dist } else { self.tun.inf_charge_dist };
             let fire = self.answerable_fire_range(reply_range, j, gap);
             let reach = charge_r.max(fire);
+            // A step into a neighbouring melee is no closing speed to
+            // project over a long wheel. A marching line would otherwise
+            // countermarch at each surge and face about again in the lull.
+            if my_mode == Mode::Move && e.kind == Kind::Infantry && o.kind == Kind::Infantry
+                && gap > reach && self.formed_body(j) && o.charge != Some(i as u32) && o.target != Some(i as u32)
+                && o.contacts.iter().any(|&(k, _)| self.els[k as usize].side == side && self.formed_body(k as usize))
+            {
+                continue;
+            }
             let v_close = o.vel.dot((pos - o.pos).norm()).max(0.0);
             // an enemy threatening across its own frontage pins it to that front: it meets him there
             // and does not wheel away to another (Polybius 18.26.4; second fronts are
