@@ -2659,7 +2659,7 @@ impl World {
         let n = self.els.len();
         let mut pairs: Vec<(usize, usize, Aspect, Aspect)> = vec![];
         for i in 0..n {
-            // Keep the previous exchanges through decide_attack, then record only this tick's.
+            // Widths measure this phase only. An exchange can span several phases.
             self.els[i].contact_w.clear();
             if !self.els[i].active() {
                 continue;
@@ -3157,9 +3157,18 @@ impl World {
         }
         self.els[a].contact_w.push((b as u32, asp_a as u8, w));
         self.els[b].contact_w.push((a as u32, asp_b as u8, w));
+        // A real exchange commits both fronts, even if neither scored an
+        // impact or the charge was aimed at a neighbour. Pairs arrive in
+        // index order, with positive width, outside lulls and standoffs.
+        let fighting = !self.els[a].state.fleeing() && !self.els[b].state.fleeing();
+        if self.tun.recharge_k > 0.0 && fighting && (self.els[a].kind == Kind::Infantry || self.els[b].kind == Kind::Infantry) {
+            let began = self.melee_bouts.insert((a as u32, b as u32));
+            if began && crate::dbg_env("BSIM_DEBUG_CHARGE") == Some("bouts") {
+                eprintln!("bout t={:.0} pair={a},{b} begin width={w:.2}", self.t);
+            }
+        }
         // (recharge_k 2) Time spent fighting the same body cannot also be the lull
         // that readies another charge. Standoffs and lulls never reach melee_pair.
-        let fighting = !self.els[a].state.fleeing() && !self.els[b].state.fleeing();
         for (k, (x, y)) in [(a, b), (b, a)].into_iter().enumerate() {
             let e = &mut self.els[x];
             if self.tun.recharge_k >= 2.0 && fighting && e.kind == Kind::Infantry

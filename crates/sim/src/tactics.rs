@@ -1120,6 +1120,19 @@ impl World {
     }
 
     pub fn perceive(&mut self) {
+        // Check every pair against the current footprints, even on ticks
+        // between full surveys or while either body is attending to a third.
+        // A lull stops the blows immediately. Its first tick does not prove
+        // that the step back found enough room for a new approach.
+        self.melee_bouts.retain(|&(i, j)| {
+            let (a, b) = (&self.els[i as usize], &self.els[j as usize]);
+            let gap = self.obbs[i as usize].gap(&self.obbs[j as usize]);
+            let keep = a.fighting() && b.fighting() && gap <= crate::combat::MELEE_BREAK_GAP_M;
+            if !keep && crate::dbg_env("BSIM_DEBUG_CHARGE") == Some("bouts") {
+                eprintln!("bout t={:.0} pair={i},{j} end gap={gap:.2} fighting={}", self.t, a.fighting() && b.fighting());
+            }
+            keep
+        });
         let n = self.els.len();
         let every = self.tun.perceive_every.max(1) as u64;
         let full = self.tick % every == 0;
@@ -4342,18 +4355,6 @@ impl World {
         Obb::new(e.pos, (other.c - e.pos).bearing(), width, depth).gap(other).max(0.0)
     }
 
-    /// A step just beyond perception's contact range can end an exchange for
-    /// one tick. Check the actual pair that fought before the step, excluding
-    /// a deliberate break in the bout or a flight.
-    fn continuing_melee(&self, i: usize, j: usize) -> bool {
-        let (e, o) = (&self.els[i], &self.els[j]);
-        e.contact_w.iter().any(|&(foe, _, width)| foe == j as u32 && width > 0.0)
-            && o.fighting()
-            && e.lull_left <= 0.0 && o.lull_left <= 0.0
-            && (self.tun.engage_k <= 0.0 || !self.standoff_pair(i, j))
-            && self.obb_of(i).gap(&self.obb_of(j)) <= crate::combat::MELEE_BREAK_GAP_M
-    }
-
     fn decide_attack(&mut self, i: usize, rng: &mut crate::rng::Rng) {
         let previous = self.els[i].eng_tgt.take();
         let kind = self.els[i].kind;
@@ -4983,14 +4984,12 @@ impl World {
             e.goal_facing = e.axis;
             return;
         }
-        // (recharge_k) Foot follows at its marching pace during the cooldown.
-        // Even after the timer expires, a single step out of ongoing melee
-        // cannot give the same rush another charge check and impact.
+        // (recharge_k) Neither an expired impact timer nor switching the
+        // target of a run creates room to charge a front still in this bout.
         let rush_spent = self.tun.recharge_k > 0.0
             && kind == Kind::Infantry
-            && self.els[i].impact_tgt == j as u32
-            && self.els[i].act != Act::Charging
-            && (self.t - self.els[i].impact_t < self.tun.bout_lull_s || self.continuing_melee(i, j));
+            && (self.melee_bouts.contains(&(i.min(j) as u32, i.max(j) as u32))
+                || self.els[i].impact_tgt == j as u32 && self.t - self.els[i].impact_t < self.tun.bout_lull_s);
         let e = &mut self.els[i];
         if rush_spent && matches!(style, AttackStyle::Shock | AttackStyle::FireThenCharge) && d < charge_d * 1.5 {
             e.charge = None;

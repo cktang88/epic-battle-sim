@@ -876,6 +876,9 @@ pub struct World {
     /// (engage_k) per pair of enemy bodies (lower id, higher id) in contact: its engagement. Ordered,
     /// so that iteration (and the random draws it makes) does not depend on hashing.
     pub engagements: std::collections::BTreeMap<(u32, u32), Engagement>,
+    /// (recharge_k) Opponents that exchanged blows and have yet to step clear
+    /// or break, in ascending index order. A body can fight several at once.
+    pub(crate) melee_bouts: std::collections::BTreeSet<(u32, u32)>,
     /// (engage_k) totals: pair-seconds in clash (infantry pairs), pair-seconds at standoff,
     /// surges, clash -> standoff transitions
     pub eng_stats: [f64; 4],
@@ -1059,6 +1062,7 @@ impl World {
             seen_cache: std::sync::Mutex::new(HashMap::new()),
             first_seen: std::sync::Mutex::new(HashMap::new()),
             engagements: std::collections::BTreeMap::new(),
+            melee_bouts: std::collections::BTreeSet::new(),
             eng_stats: [0.0; 4],
             eng_gate: [0.0; 7],
             sent_on: HashMap::new(),

@@ -1870,8 +1870,9 @@ pub struct Tuning {
     pub impact_rel_k: f32,
     /// (recharge_k) 1 = foot that has struck an enemy body in a charge (impact) does not charge that
     /// body again at the run within a bout's lull (bout_lull_s): it follows it up at its marching
-    /// pace and closes at the walk. A step within 5 m immediately after fighting that body
-    /// continues the exchange unless the pair paused. 1 (default) counts from impact. 2 counts from the last hand
+    /// pace and closes at the walk. Each pair that fought hand to hand continues its exchange
+    /// until it opens more than 5 m of ground or breaks, even in a lull or after the timer expires.
+    /// 1 (default) counts from impact. 2 counts from the last hand
     /// contact of that rush (Sabin, JRS 90, 2000, pp. 14-16). Held pending the lap_open audit
     /// (cynoscephalae_recharge_report.md). Cynoscephalae s4: Legio II triarii 9 struck Right phalanx 4 at
     /// t=1012, still fought it at 1152 and broke it "before contact" at 1154 when the gap opened.

@@ -86,6 +86,63 @@ fn a_short_step_does_not_restart_the_charge_after_sustained_melee() {
 }
 
 #[test]
+fn losing_hand_contact_for_several_ticks_does_not_supply_a_run_up() {
+    for level in [1.0, 2.0] {
+        let mut w = sustained_fight(level);
+        let start = w.t;
+        // Empty melee phases used to erase the pair. Stay just beyond hand
+        // contact even past the longer level-2 timer, then open real ground.
+        while w.t - start <= w.tun.bout_lull_s {
+            w.tick += 1;
+            w.t += w.dt;
+            place(&mut w, 3.0);
+            assert!(w.els[0].contacts.is_empty());
+            w.decide();
+            assert_eq!((w.els[0].act, w.els[0].charge), (Act::Moving, None));
+            w.melee_phase();
+            assert!(w.els[0].contact_w.is_empty());
+        }
+        assert_eq!(follow_up(w, 6.0, false), (Act::Charging, Some(1)));
+    }
+}
+
+#[test]
+fn both_opponents_at_a_junction_belong_to_the_exchange() {
+    for level in [0.0, 1.0, 2.0] {
+        let mut w = impact(level);
+        w.tun.bout_end_k = 0.0;
+        // The charge hit 1. Place the attacker's frontage across the join
+        // so 2 also fights it, without ever being the target of an impact.
+        w.els[2].pos = w.els[1].pos;
+        let half = w.els[1].width * 0.5;
+        let other_half = w.els[2].width * 0.5;
+        w.els[2].pos.x += half + other_half;
+        w.els[0].pos.x += half;
+        w.rebuild_grid();
+        w.perceive();
+        w.melee_phase();
+        for foe in [1, 2] {
+            assert!(w.els[0].contact_w.iter().any(|&(j, _, width)| j == foe && width > 0.0));
+        }
+        // Front 1 steps clear. The attacker is still opposite 2 and cannot
+        // get a roll by changing the target of its charge.
+        w.t += w.dt;
+        w.tick += 1;
+        w.els[1].pos.y -= 30.0;
+        w.els[0].pos.y += 2.0;
+        w.els[0].act = Act::Charging;
+        w.els[0].charge = Some(1);
+        w.rebuild_grid();
+        w.perceive();
+        assert!(w.els[0].contacts.is_empty());
+        w.decide();
+        assert_eq!(w.els[0].eng_tgt, Some(2));
+        let expected = if level == 0.0 { (Act::Charging, Some(2)) } else { (Act::Moving, None) };
+        assert_eq!((w.els[0].act, w.els[0].charge), expected);
+    }
+}
+
+#[test]
 fn a_real_pause_or_a_different_opponent_allows_a_new_charge() {
     for level in [1.0, 2.0] {
         assert_eq!(follow_up(sustained_fight(level), 3.0, true), (Act::Charging, Some(2)));
@@ -102,11 +159,19 @@ fn a_real_pause_or_a_different_opponent_allows_a_new_charge() {
 }
 
 #[test]
-fn an_expired_impact_timer_stays_expired_during_a_deliberate_lull() {
-    for paused in [0, 1] {
-        let mut w = sustained_fight(1.0);
-        w.els[paused].lull_left = w.tun.bout_lull_s;
-        assert_eq!(follow_up(w, 3.0, false), (Act::Charging, Some(1)));
+fn a_lull_stops_the_blows_before_the_fronts_have_stepped_clear() {
+    // A pause begins before the step back finishes. At 3 m the same
+    // opponents are still in reach, even with an expired impact timer.
+    // Once actually clear, that timer stays expired.
+    for paused in [&[0][..], &[1][..], &[0, 1][..]] {
+        for (gap, expected) in [(3.0, (Act::Moving, None)), (6.0, (Act::Charging, Some(1)))] {
+            let mut w = sustained_fight(1.0);
+            assert!(w.t - w.els[0].impact_t >= w.tun.bout_lull_s);
+            for &i in paused {
+                w.els[i].lull_left = w.tun.bout_lull_s;
+            }
+            assert_eq!(follow_up(w, gap, false), expected);
+        }
     }
 }
 
