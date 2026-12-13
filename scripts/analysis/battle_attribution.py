@@ -29,7 +29,8 @@ def attribution(base, engine, scenario, both):
 
     lines = [f'# Matched engine and scenario effects, seeds {base["seed0"]+1}–{base["seed0"]+base["runs"]}',
              '', 'Differences are in points. Interaction measures how much the engine effect '
-             'changes when the scenario changes. Counts compare the same seeds.', '']
+             'changes when the scenario changes. Counts compare the same seeds. '
+             'The caller supplies the build and scenario identities. The results do not contain their hashes.', '']
     for name, a in sorted(before.items()):
         rows = [a] + [v[name] for v in variants]
         lines.extend([f'## {cell(name)}', '', '| Score | Baseline | Engine only | Scenario only | Both |',
