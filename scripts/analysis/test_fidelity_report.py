@@ -50,6 +50,44 @@ def order_chunk(seed0, before, after):
 
 
 class FidelityReport(unittest.TestCase):
+    def test_v37_target_and_comparison_isolate_only_army_break_checks(self):
+        def suite(value):
+            chunks = []
+            for offset, loss in enumerate((.2, 1)):
+                row = (value, value, loss, 1)
+                battle = outcomes(offset, [row], version='historical-v3.7')['battles'][0]
+                battle['winners'] = {'red' if value else 'blue': 1}
+                chunks.append(battle)
+            return report.merge(chunks)
+
+        base, variant = suite(0), suite(1)
+        self.assertIn('| test | 35.0 | 40.0 | 5.0 |', report.suite_section(base, 1))
+        detail = report.battle_section(base['test'], 2)
+        self.assertIn('Winner counts are blue 2.', detail)
+        self.assertIn('no effect on the score', detail)
+        # One run remains capped at 20. Only the second can use the 25
+        # army break points. The missing ground objective still costs 25.
+        target = report.target_section(base, 85)
+        self.assertNotIn('winner', target.lower())
+        self.assertIn('full credit for army break checks', target)
+        self.assertIn('| test | 2 | 35.000 | no | 50.00 | 37.50 | `ground` (25.00) |', target)
+        comparison = report.compare_section(base, variant, 'paired')
+        self.assertNotIn('winner', comparison.lower())
+        self.assertIn('| battle | army breaks | losses | engagement | other |', comparison)
+        self.assertIn('without army breaks (uncapped)', comparison)
+        self.assertIn('| test | +25.000 | +0.000 | +0.000 | +25.000 | +50.000 | -25.000 | +25.000 | +33.333 |',
+                      comparison)
+
+    def test_v37_rejects_winner_checks_and_keeps_earlier_baselines_separate(self):
+        old = outcomes()['battles'][0]
+        new = outcomes(version='historical-v3.7')['battles'][0]
+        with self.assertRaisesRegex(ValueError, 'scoring_version'):
+            report.merge([old, new])
+        with self.assertRaisesRegex(ValueError, 'scoring_version'):
+            report.compare_section(report.merge([old]), report.merge([new]), 'mixed')
+        with self.assertRaisesRegex(ValueError, 'winner checkpoint'):
+            report.merge([dict(old, scoring_version='historical-v3.7')])
+
     def test_pool_seed_scores_before_averaging_across_gaps(self):
         first = outcomes(2)['battles'][0]
         last = outcomes(8, [(1, 1, 1, 1)], ids=('blue', 'red'))['battles'][0]

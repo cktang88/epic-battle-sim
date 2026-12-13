@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check one historical-v2 through historical-v3.6 'battlesim eval --json' file and reweight its observations.
+"""Check one historical-v2 through historical-v3.7 'battlesim eval --json' file and reweight its observations.
 
 Inputs are the recorded grades, aspect assignments, configured weights, pass rates
 and checkpoint closeness. No scenario files or replay are needed.
@@ -12,9 +12,10 @@ from pathlib import Path
 from statistics import mean
 
 
-OUTCOME_VERSION = 'historical-v3.6'
+WINNER_METADATA_VERSION = 'historical-v3.7'
+OUTCOME_VERSIONS = ('historical-v3.6', WINNER_METADATA_VERSION)
 VERSIONS = ('historical-v2', 'historical-v3', 'historical-v3.1', 'historical-v3.2',
-            'historical-v3.3', 'historical-v3.4', 'historical-v3.5', OUTCOME_VERSION)
+            'historical-v3.3', 'historical-v3.4', 'historical-v3.5', *OUTCOME_VERSIONS)
 GRADES = {'A': 3, 'B': 2, 'C': 1}
 DEFAULTS = dict(disposition=3, contact=3, physical=2, setup=0,
                 objective=1, position=1, event=1, losses=1, surrender=1, leaders=1)
@@ -98,11 +99,18 @@ def verify_outcomes(battle, checks):
 
 def audit(battle):
     """Reconstruct allocations from grades, counting evidence once across all seeds."""
+    version = battle.get('scoring_version')
     groups = defaultdict(list)
     aspects = index(battle['aspects'], 'aspect')
     checks = index(battle['checkpoints'], 'id')
     passed = 0
     for cid, cp in checks.items():
+        if version == WINNER_METADATA_VERSION:
+            test = cp.get('test')
+            if test is not None and not isinstance(test, dict):
+                raise ValueError(f'{cid} has invalid test metadata')
+            if test and test.get('kind') == 'winner':
+                raise ValueError(f'{version} excludes winner checkpoint {cid!r} even at zero weight')
         if cp['grade'] not in GRADES or any(not number(cp[k]) or not 0 <= cp[k] <= 1 for k in ('closeness', 'pass')):
             raise ValueError(f'{cid} has an invalid grade, closeness or pass rate')
         grade = GRADES[cp['grade']]
@@ -139,7 +147,7 @@ def audit(battle):
             verify(cp, 'weight_points', points)
             verify(cp, 'points_lost', points * (1 - cp['closeness']))
             fidelity += points * cp['closeness']
-    if battle.get('scoring_version') == OUTCOME_VERSION:
+    if version in OUTCOME_VERSIONS:
         verify(battle, 'weighted_fidelity', fidelity)
         scores = dict(fidelity=verify_outcomes(battle, checks), weighted_fidelity=battle['weighted_fidelity'])
     else:
@@ -177,7 +185,7 @@ def report(doc):
     width = max(18, max(map(len, results)))
     lines = [f'{version} weights verified, {seeds}']
     labels = ['Fidelity']
-    if version == OUTCOME_VERSION:
+    if version in OUTCOME_VERSIONS:
         labels.append('Uncapped')
         lines.append('Fidelity averages scores after each seed’s outcome ceiling. '
                      'Uncapped uses configured weights. All alternative weights are uncapped.')

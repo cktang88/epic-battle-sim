@@ -33,15 +33,17 @@ def example(offset=8, runs=2):
     return dict(meta, battles=[battle])
 
 
-def outcomes(offset=0, observations=((1, 1, .2, 1), (1, 1, 1, .4)), ids=('red', 'blue')):
+def outcomes(offset=0, observations=((1, 1, .2, 1), (1, 1, 1, .4)), ids=('red', 'blue'),
+             version='historical-v3.6'):
     """Four equal checks. By default a different loss check limits each seed."""
-    keys = ('won', 'broke', 'red', 'blue')
+    objective, kind = ('ground', 'zone_held') if version == 'historical-v3.7' else ('won', 'winner')
+    keys = (objective, 'broke', 'red', 'blue')
+    kinds = (kind, 'army_breaks', 'losses', 'losses')
     checks, aspects, scores = [], [], []
     for i, key in enumerate(keys):
         values = [row[i] for row in observations]
         close = mean(values)
-        kind = ('winner', 'army_breaks', 'losses', 'losses')[i]
-        checks.append(dict(id=key, aspect='objective' if i < 2 else 'losses', test=dict(kind=kind),
+        checks.append(dict(id=key, aspect='objective' if i < 2 else 'losses', test=dict(kind=kinds[i]),
                            grade='A', weight=3, weight_points=25, closeness=close,
                            points_lost=25 * (1 - close), **{'pass': mean(v == 1 for v in values)}))
     for name in ('objective', 'losses'):
@@ -54,7 +56,7 @@ def outcomes(offset=0, observations=((1, 1, .2, 1), (1, 1, 1, .4)), ids=('red', 
         ceiling = min(credits.values(), default=1) * 100
         scores.append(dict(seed=seed, weighted_fidelity=raw, outcome_ceiling=ceiling,
                            outcome_closeness=credits, fidelity=min(raw, ceiling)))
-    meta = dict(seed0=offset, runs=len(scores), scoring_version='historical-v3.6')
+    meta = dict(seed0=offset, runs=len(scores), scoring_version=version)
     battle = dict(meta, scenario='test', checkpoints=checks, aspects=aspects,
                   outcome_checks=list(ids), run_scores=scores,
                   weighted_fidelity=mean(s['weighted_fidelity'] for s in scores),
@@ -64,6 +66,26 @@ def outcomes(offset=0, observations=((1, 1, .2, 1), (1, 1, 1, .4)), ids=('red', 
 
 
 class WeightAudit(unittest.TestCase):
+    def test_v37_keeps_ceilings_and_excludes_winners_from_all_weightings(self):
+        doc = outcomes(version='historical-v3.7')
+        battle = doc['battles'][0]
+        battle['winners'] = {'red': 2}
+        text = weight_audit.report(doc)
+        self.assertIn('historical-v3.7 weights verified', text)
+        self.assertIn('30.0000    82.5000', text)
+        battle['winners'] = {'blue': 2}
+        self.assertEqual(weight_audit.report(doc), text)
+        battle['run_scores'][0]['outcome_ceiling'] += 1
+        with self.assertRaisesRegex(ValueError, 'outcome_ceiling'):
+            weight_audit.report(doc)
+
+    def test_v37_rejects_any_winner_checkpoint_even_with_zero_points(self):
+        for points in (0, 25):
+            doc = outcomes(version='historical-v3.7')
+            doc['battles'][0]['checkpoints'][0].update(test=dict(kind='winner'), weight_points=points)
+            with self.subTest(points=points), self.assertRaisesRegex(ValueError, 'winner checkpoint'):
+                weight_audit.report(doc)
+
     def test_ceilings_apply_before_averaging_and_alternatives_are_uncapped(self):
         doc = outcomes()
         scores = weight_audit.audit(doc['battles'][0])
