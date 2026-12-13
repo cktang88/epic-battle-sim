@@ -548,7 +548,7 @@
    "when": {
     "routed": {
      "command": "spartan_cav",
-     "frac": 0.5
+     "frac": 1.0
     }
    },
    "to": "boeotian_cav",
@@ -563,7 +563,7 @@
     "pace": "quick",
     "immediate": true
    },
-   "note": "With the Lacedaemonian horse driven off, the Boeotian horse clear the column's front and re-form on its outer flank [D]"
+   "note": "The Boeotian horse clear the column's front and re-form on its outer flank once both opposing squadrons have broken. Xenophon (Hell. 6.4.10–13) describes the Lacedaemonian horse falling back into their own hoplites. Waiting for both modelled squadrons keeps the Boeotians in action if one opponent still holds. The threshold and rallying point are reconstruction choices [D]."
   },
   {
    "at": "13:00",
@@ -571,15 +571,12 @@
    "from": "boeotian_army",
    "order": {
     "kind": "attack",
-    "target": [
-     1613.8,
-     1900
-    ],
+    "target": "spartiates",
     "deploy": "keep",
     "pace": "walk",
     "immediate": true
    },
-   "note": "The Theban column advances on the king's position, drawing the line obliquely to the left (Plut. Pel. 23.1) Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
+   "note": "The Theban column advances obliquely against the troops around Cleombrotus (Xen. Hell. 6.4.12–13, Plut. Pel. 23.1). The Spartiates represent that part of the line as the king advances. Identifying them throughout the approach is a modelling assumption [D]."
   },
   {
    "at": "13:04",
@@ -594,15 +591,12 @@
    "from": "boeotian_army",
    "order": {
     "kind": "attack",
-    "target": [
-     1613.8,
-     1900
-    ],
+    "target": "spartiates",
     "deploy": "keep",
     "pace": "run",
     "immediate": true
    },
-   "note": "The elite wing closes at the double (Diod. 15.55.3) Pursuit: no 'pursue' word in the order, so the side's 'limited' doctrine (a follow-up of the beaten enemy, the engine's 500 m) applies: 'Epameinondas' corps pursued the fugitives' (Diod. 15.56.3 [V, LacusCurtius]) as far as the trench before the Spartan camp, where the Lacedaemonians grounded arms (Xen. Hell. 6.4.14 [V]). The old 'pursue': false had no source and, once no_pursue_k (88d704b) made it bind, forbade that pursuit."
+   "note": "The elite wing closes at the double against the same troops around the king (Diod. 15.55.3, Xen. Hell. 6.4.12–13). The distance is estimated [D]. The side's limited pursuit models the pursuit in Diod. 15.56.3 and the Spartan halt beyond the camp trench in Xen. Hell. 6.4.14."
   },
   {
    "at": "13:00",
