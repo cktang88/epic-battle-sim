@@ -74,6 +74,20 @@ On the revised engine the same three readings agreed on all 25 targeted historic
 
 The revised guard and Spartan right recorded zero active flight in their windows in each of the four runs. The missing collapse remains visible under either measure.
 
+## Sensitivity of the 19 flight claims
+
+**Keep historical-v3.7 for comparisons.** All 19 claims require a positive event. Seventeen use 50% and two use 40%. None sets an outcome ceiling.
+
+At `aba6061`, 19 observations covered **12 distinct flight claims**. Both on-field diagnostics removed five passes. The seed-1 loss of uncapped credit would be 2.50 points for the Macedonian right at Cynoscephalae, 3 + 2 + 2 = 7.00 for the three Pompeian commands at Pharsalus and 1.11 for the allied horse at Cannae. All three final scores would stay at their existing ceilings. At `37a0ce4`, nine observations covered only three flight claims, with no verdict changes.
+
+The earlier [four-seed archive](judging_review.md#main-battles) gives an upper bound. Zeroing all 19 claims’ earned points in `historical-v3.7.zip`’s `main.json` with weights fixed removes 2.67 points from the uncapped mean. Reapplying each seed’s ceiling changes only seven of 60 final scores and lowers their overall mean by 0.20.
+
+Cannae shows why exits matter. At 07:30, 975 of 3,710 were fleeing on the map. Reaching half requires another 880. Two squadrons had already fled off. Counting the original strength of all four fleeing or escaped squadrons gives 2,120/3,710 and restores this pass alone. The observer records original strength for departed bodies, so this calculation cannot establish the number who escaped.
+
+For a separate scoring trial, count surviving troops in uncontrolled flight plus the men recorded **at the instant of escape**. Later pursuit casualties reduce `dispersed`, even during the final pursuit calculation. Exclude ordered departures, feints, controlled recoil, rallied troops, destruction and surrender. Retain the existing denominator across all descendants. Six named commands have no troops directly assigned. Preserve the first-crossing clock, windows, thresholds and weights, and leave the other 31 checks and all script triggers alone.
+
+Before adopting a new version, compare all 19 on matched seeds. Seven still lack direct replay coverage across Austerlitz, Gaugamela, Marathon, Pydna and Waterloo. Test a rally followed by an ordered exit and a genuine escape followed by capture.
+
 ## Reproduction
 
 Use the engine and scenarios of the named revision together. For an earlier checkout copy only the [observer](../../../crates/sim/examples/rout_audit.rs) into `crates/sim/examples`. Run the [reporter](../../../scripts/analysis/rout_claims.py) from this checkout. Keep different builds in separate reports, including those with the same score version. For the historical-v3.3 reference use Hastings seed 2 alone.
