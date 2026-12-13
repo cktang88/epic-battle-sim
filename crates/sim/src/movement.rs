@@ -34,7 +34,7 @@ impl StepProbe {
 }
 
 const GALLOP_M: f32 = 150.0;
-const ABOUT_FACE_RAD: f32 = 1.9;
+pub(crate) const ABOUT_FACE_RAD: f32 = 1.9;
 const ABOUT_FACE_SPEED: f32 = 0.3;
 
 fn mounted_charge_pace(e: &Element, gap: f32, pursuit_canter: bool) -> u8 {

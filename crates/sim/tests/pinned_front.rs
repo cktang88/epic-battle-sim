@@ -58,3 +58,31 @@ fn an_engaged_column_within_charge_or_fire_range_still_threatens_the_march() {
         assert!(w.els[0].front_hold, "gap {gap}, bows {bows}");
     }
 }
+
+#[test]
+fn do_not_reverse_a_march_twice_under_the_same_closing_front() {
+    let mut w = march(160., false, false);
+    let home = w.els[0].pos;
+    w.els[1].pos = home + V2::new(0., 130.);
+    w.els[1].facing = 0.;
+    w.els[1].vel = V2::new(0., -2.);
+    w.els[0].facing = std::f32::consts::PI;
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    assert!(w.els[0].front_hold);
+    let goal = w.els[0].goal;
+    w.movement_phase();
+    assert_eq!(w.els[0].facing, std::f32::consts::PI);
+    assert_eq!(w.els[0].pos, home);
+    assert_eq!(w.els[0].form_left, 0.);
+    // Once the enemy leaves, continue to the original post.
+    w.els[1].pos.y += 600.;
+    w.els[1].vel = V2::new(0., 1.);
+    w.rebuild_grid();
+    w.perceive();
+    w.decide();
+    assert!(!w.els[0].front_hold);
+    assert_eq!(w.els[0].act, Act::Moving);
+    assert_eq!(w.els[0].goal, goal);
+}

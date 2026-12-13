@@ -2895,7 +2895,20 @@ impl World {
             }
         }
         if pinned {
-            self.keep_front_hold(i, held);
+            // Turning our back now would trigger a countermarch against
+            // the same closing threat on the next survey. Keep the order
+            // for when the approach ends. Withdrawals can still disengage.
+            if !held && e.kind == Kind::Infantry && e.act == Act::Moving && !e.closing
+                && self.march_leg(i).is_some_and(|d| wrap_angle(d.bearing() - facing).abs() > crate::movement::ABOUT_FACE_RAD)
+            {
+                let e = &mut self.els[i];
+                e.face_saved.get_or_insert(e.goal_facing);
+                e.goal_facing = facing;
+                e.face_gap = 0.0;
+                self.keep_front_hold(i, true);
+            } else {
+                self.keep_front_hold(i, held);
+            }
             return;
         }
         let Some((_, j, b, gap, v_close)) = best else {
