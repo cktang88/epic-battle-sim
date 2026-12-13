@@ -48,9 +48,10 @@ fn company_pushed_at_a_slant_is_not_held_by_its_neighbour() {
     // company, the rest of the shove being what packs it (press_k)
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../scenarios/tests/line_gives_in_order.json");
     let src = std::fs::read_to_string(path).unwrap();
-    let free = |abreast: f32| -> (f32, f32) {
+    let free = |abreast: f32, separate: f32| -> (f32, f32) {
         let mut w = battlesim::World::from_json(&src).unwrap();
         w.tun.abreast_room_k = abreast;
+        w.tun.sep_out_k = separate;
         let id = |w: &battlesim::World, n: &str| (0..w.els.len()).find(|&i| w.els[i].name == n).unwrap();
         let (g1, g2, g3, h, p) = (id(&w, "Gauls 1"), id(&w, "Gauls 2"), id(&w, "Gauls 3"), id(&w, "Hastati"), id(&w, "Principes"));
         let fg = w.els[g2].facing;
@@ -69,10 +70,13 @@ fn company_pushed_at_a_slant_is_not_held_by_its_neighbour() {
         let back = (c - w.els[h].pos).norm();
         (w.give_free(g2, back, 0.13), 0.13)
     };
-    let (f0, want) = free(0.0);
-    let (f1, _) = free(1.0);
-    eprintln!("free step back of the middle company (want {want:.2} m): abreast_room_k 0 {f0:.3} m, 1 {f1:.3} m");
-    assert!(f0 < 0.5 * want, "old: the neighbour at its shoulder holds it in place: {f0:.3}");
+    // The old control was blocked by the enemy's 0.5 m approach clearance.
+    // Isolate that from the shoulder-to-shoulder rule for neighbours.
+    let (f0, want) = free(0.0, 0.0);
+    let (opening, _) = free(0.0, 1.0);
+    let (f1, _) = free(1.0, 1.0);
+    assert!(f0 < 0.5 * want, "old clearance prevented retreat: {f0:.3}");
+    assert!(opening > 0.95 * want, "opening the enemy gap frees the step: {opening:.3}");
     assert!(f1 > 0.95 * want, "a neighbour abreast and the enemy it draws back from do not hold it: {f1:.3}");
 }
 

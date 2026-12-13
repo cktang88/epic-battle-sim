@@ -2298,6 +2298,13 @@ impl World {
                 if cur < 0.0 && g >= cur - 0.01 {
                     continue;
                 }
+                // A shove can open the gap by only a few centimetres per tick.
+                // Inside the approach clearance, let the body give ground if
+                // it opens the original separating axis throughout the step.
+                // A larger final gap alone could mean it cut across a corner.
+                if o.side != side && cur >= 0.0 && g > cur && dir.dot(cur_obb.gap_axis(&self.obb_of(j)).1) > 0.0 {
+                    continue;
+                }
             }
             if g < 0.5 {
                 // shrink step until just touching
@@ -2663,6 +2670,37 @@ pub fn ground_energetics(t: &Terrain, p: V2, wet: f32, snow_cm: f32) -> (f32, f3
 
 #[cfg(test)]
 mod klisis_tests;
+
+#[cfg(test)]
+mod clearance_tests {
+    use super::*;
+
+    fn opposing_lines(gap: f32) -> World {
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/hoplite_vs_sparabara.json")).unwrap();
+        w.els[1].pos.y = w.els[0].pos.y - 0.5 * (w.els[0].depth + w.els[1].depth) - gap;
+        w.rebuild_grid();
+        w
+    }
+
+    #[test]
+    fn small_push_opens_the_gap_without_packing_the_loser() {
+        let w = opposing_lines(0.2);
+        let back = V2::new(0.0, 1.0);
+        let step = 0.04;
+        assert_eq!(w.give_free(0, back, step), step);
+        assert_eq!(w.bend_step(0, back, step).1, step);
+        assert_eq!(w.room_step(0, -back, step), 0.0);
+    }
+
+    #[test]
+    fn larger_final_gap_does_not_permit_cutting_across_a_corner() {
+        let mut w = opposing_lines(0.1);
+        w.els[1].pos.x = w.els[0].pos.x + 0.5 * (w.els[0].width + w.els[1].width) - 0.2;
+        w.rebuild_grid();
+        // The northern gap closes before the eastern one opens.
+        assert_eq!(w.room_step(0, V2::new(-1.0, -1.0).norm(), 0.6), 0.0);
+    }
+}
 
 #[cfg(test)]
 mod turn_cost_tests {
