@@ -7,6 +7,8 @@ workstream when one finishes.
 
 ## Combat, command and historical evidence
 
+Start with the [matched engine and scenario comparison](audit/engine_scenario_effects.md). The first priority is to distinguish lost on-field collapses from removed off-map losses. Audit the five declining control replays before changing rates. Keep new scenario data separate from engine changes.
+
 Use the [combat review](audit/combat_review.md) for the paired traces. Preserve the four published seeds, check the mechanism in a small fixture first and repeat promising changes on additional seeds. Check how the units behaved even when the historical winner is correct.
 
 | Priority | Reproduction | Acceptance evidence |
@@ -15,7 +17,7 @@ Use the [combat review](audit/combat_review.md) for the paired traces. Preserve 
 | 2 | Hastings, seed 2. West 1 and east 4 broke before a new charge two seconds after melee with the same opponents. Cowpens and Agincourt respond very differently to changing the pause clock. | Record each contact episode and its last real separation. Require room for a fresh approach. Retain a fresh opponent’s ability to close, and check relief, the ridge, Cowpens pursuit and Agincourt together. |
 | 3 | Leuctra, seed 3. The allies are credited at camp before guard flight. The guard fled over an hour before the first wound to the king. | Compare time spent wheeling, cohesion at contact, chief exposure, observed command interruption and orderly retreat. Separate appointed refuge after defeat from early cavalry fallback. Check formation presence and camp retention with the independent replay audit. |
 | 4 | Hastings, seed 2, and the 50 authored rout checks. Controlled repulses and losses can satisfy a flight claim. | Classify the intended event in each case, version any changed scores and compare old and new side by side. Include a steady diminished body, a feint, a controlled repulse, a real break, rally and an ordered withdrawal. |
-| 5 | [Surrender accounting](audit/surrender.md) corrected at Pydna and Zama. Cowpens, seeds 1–4, still gives zero 71st surrenders. | Trace the 71st companies that pursue riflemen off the north edge, their recall and their contact with Howard. Separate exits, dispersal, pursuit captives and collective surrender. Audit the overlap of historical death estimates and prisoner totals at Agincourt. |
+| 5 | Cowpens, matched seeds 1–80. The 71st now reaches Howard in 74 runs, but Howard’s countercharge disposition fell from 18 to 6 passes. | Trace the response order, the 17th’s repulse and the timing of Washington’s intervention. Preserve contact gains and separate surrender from other prisoners. |
 | 6 | Cowpens, seeds 1–4. Dragoons now reach militia, yet Washington rarely intercepts. | Trace the giving-ground signal between polls, who receives it and how riders choose their destination. Test whether militia can complete an orderly withdrawal with several detachments at different stages. |
 | 7 | Cannae, seed 3 on the earlier map. The guarded movement still left 1,135 stuck pair-ticks at the riverbank. The squeeze control shows more internal overlap in seeds 1 and 4. | Test a passable corner at a constrained river edge with multiple pursuers, preserve cell travel limits and release obstructed pursuers. Measure crowding within each unit separately. |
 | 8 | Two [small controls](audit/surrender.md) have no denominator for the reported loss ratio. | Establish whether both comparison groups participated in `enfilade_vs_frontal` and `mollwitz_firefight`. Keep missing observations distinct from measured ratios. |
@@ -80,7 +82,7 @@ adopting a change. Compare the same seeds and score version. Freeze source decis
 | 2 | Conflicting Gaugamela casualties, French prisoner coverage at Waterloo and death coverage at Austerlitz and Agincourt | Match population and cutoff to the sources. Publish alternative-source sensitivity, then freeze the next scoring version before comparing engine changes. |
 | 3 | [Four ground checks](audit/ground_control.md) for earlier movements | Compare named, timed movement and contact against empty ground, late occupation and a different command passing through. |
 | 4 | Cannae retreat corridor, seed 4 squadron 138 at 08:48–09:10 | Reproduce pursuit through friendly ranks in a small fixture. Track both sides of the corridor, route progress, actual interception, turns and cohesion before comparing deaths and captures. |
-| 5 | Cowpens, Leuctra and Agincourt | Reproduce the missing 71st surrenders, trace the Spartan wing's exposure, and compare French supports ordered forward with reserves held back. Check independent seeds before changing defaults. |
+| 5 | Cowpens, Leuctra and Agincourt | Explain the missing British captures and US counterattack, trace the Spartan wing's exposure, and compare French supports ordered forward with reserves held back. Check independent seeds before changing defaults. |
 
 ### Previous investigations
 
