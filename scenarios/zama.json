@@ -38,6 +38,8 @@
    "name": "Carthaginians (Hannibal)",
    "color": "#2c3e8a",
    "chief": "car_army", "chief_note": "Hannibal (Polybius 15.11-16)",
+   "chief_division": ["car_vets"],
+   "chief_division_note": "Polybius 15.11.4-6 distinguishes the commanders of the first two lines from Hannibal addressing his own troops. At 15.13.9-10 he personally orders the front ranks of his own force to turn fugitives aside. We infer direct command of the veterans from Italy, who retain their officers.",
    "retreat_bearing": 180
   }
  ],

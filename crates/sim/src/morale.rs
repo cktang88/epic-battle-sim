@@ -1668,17 +1668,23 @@ impl World {
             // reserve. Same value weighting and lost-or-fleeing count as above.
             let mut rule_theta = 0.0f32;
             let mut rule_c0 = 0.0f32;
-            // (chief_wing_k) the division under the chief's own hand: his command and the leaderless
-            // commands under it; its committed strength and lost-or-fleeing share
-            let mut own_cmd: Vec<bool> = vec![];
+            // (chief_wing_k) A chief may personally direct troops with officers of their own.
+            // Absent a sourced division, infer his command and its leaderless branches as before.
+            let mut inferred;
+            let mut own_cmd: &[bool] = &[];
             let (mut own_c0, mut own_cb) = (0.0f32, 0.0f32);
             if self.tun.chief_wing_k > 0.0 && self.tun.army_rule > 0.0 {
                 if let Some(c) = self.sides[s].root_cmd.and_then(|c| self.chief_of(c)) {
-                    own_cmd = vec![false; self.cmds.len()];
-                    let mut q = vec![c];
-                    while let Some(k) = q.pop() {
-                        own_cmd[k] = true;
-                        q.extend(self.cmds[k].children.iter().copied().filter(|&ch| self.cmds[ch].leader.is_none()));
+                    if let Some(members) = self.sides[s].chief_division.as_deref().filter(|_| self.sides[s].chief == Some(c)) {
+                        own_cmd = members;
+                    } else {
+                        inferred = vec![false; self.cmds.len()];
+                        let mut q = vec![c];
+                        while let Some(k) = q.pop() {
+                            inferred[k] = true;
+                            q.extend(self.cmds[k].children.iter().copied().filter(|&ch| self.cmds[ch].leader.is_none()));
+                        }
+                        own_cmd = &inferred;
                     }
                 }
             }

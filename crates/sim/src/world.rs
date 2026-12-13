@@ -685,6 +685,8 @@ pub struct Side {
     pub no_retreat: bool,
     /// (chief_k) the commander-in-chief's command, from the scenario
     pub chief: Option<usize>,
+    /// (chief_wing_k) command membership of the chief's personal division, if specified.
+    pub chief_division: Option<Vec<bool>>,
     pub reserve_men: f32,
     pub doctrine: Doctrine,
     pub courier: f32,
@@ -983,6 +985,7 @@ impl World {
                 army_break: s.army_break,
                 no_retreat: s.no_retreat,
                 chief: None,
+                chief_division: None,
                 reserve_men: s.reserve_men,
                 doctrine: reg.expand_doctrine(&s.doctrine).map_err(|e| format!("side {}: {e}", s.id))?,
                 courier: s.courier_speed.unwrap_or(0.0),
@@ -1113,6 +1116,23 @@ impl World {
                     Some(_) => return Err(format!("side {}: chief '{ch}' is not a command of this side with a leader", s.id)),
                     None => return Err(format!("side {}: unknown chief command '{ch}'", s.id)),
                 }
+            }
+            if let Some(ids) = &s.chief_division {
+                let chief = w.sides[si].chief.ok_or_else(|| format!("side {}: chief_division requires a chief", s.id))?;
+                if ids.is_empty() {
+                    return Err(format!("side {}: chief_division needs at least one command", s.id));
+                }
+                let mut members = vec![false; w.cmds.len()];
+                for id in ids {
+                    let &c = w.cmd_ix.get(id).ok_or_else(|| format!("side {}: unknown chief_division command '{id}'", s.id))?;
+                    if w.cmds[c].side as usize != si || !std::iter::successors(w.cmds[c].parent, |&k| w.cmds[k].parent).any(|k| k == chief) {
+                        return Err(format!("side {}: chief_division '{id}' must be a descendant of the chief on this side", s.id));
+                    }
+                    for &i in &w.cmds[c].all_elements {
+                        members[w.els[i].cmd] = true;
+                    }
+                }
+                w.sides[si].chief_division = Some(members);
             }
         }
         for z in &sc.zones {

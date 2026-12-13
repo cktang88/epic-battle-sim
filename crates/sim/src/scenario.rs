@@ -228,6 +228,11 @@ pub struct SideSpec {
     /// command with a leader, which depends on the order commands are listed in.
     #[serde(default)]
     pub chief: Option<String>,
+    /// Commands personally directed by the chief, including their subcommands.
+    /// Names descendants of `chief` and overrides the leaderless-branch inference
+    /// for the army break rule only. Cite the assignment in `chief_division_note`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chief_division: Option<Vec<String>>,
 }
 pub fn default_army_break() -> f32 {
     0.45
