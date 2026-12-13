@@ -1,0 +1,51 @@
+scenario,id,intent,evidence_needed
+agincourt,cav_fails,repulse,West mounted assault turned back after an approach through the defended ground
+agincourt,cav_fails_e,repulse,East mounted assault turned back after an approach
+agincourt,van_routs,flight,Vanguard loses control and flees
+austerlitz,col4_counter,repulse,Fourth Column counterattack attempted and beaten back with the stated rout share checked separately
+austerlitz,guard_cav_routed,flight,Guard cavalry breaks in the encounter with Rapp
+austerlitz,left_wing_routs,flight,Allied left wing breaks
+austerlitz,przybyszewski_late,hold,Third Column still fighting at 13:00 beyond the authored 12:30 cutoff
+cannae,rom_cav_r_broken,flight,Right cavalry breaks after contact
+cannae,rom_cav_l_broken,flight,Allied horse breaks in the encounter with the named opponents
+cannae,crescent_holds,hold,Centre yields ground while remaining formed through envelopment
+cowpens,drag_r_routed,repulse,Washington intervenes before the 17th is driven off
+cowpens,howard_holds,hold,Howard retains a functioning line through retirement and re-formation
+cynoscephalae,left_routs,flight,Left still in column breaks under the elephants and Roman right
+cynoscephalae,right_routs,flight,Right breaks after the rear attack
+cynoscephalae,tribune_holds,hold,Detachment remains unbroken through its action
+gaugamela,parmenion_holds,hold,Left endures pressure without a break
+gaugamela,darius_flees,flight,Centre breaks after the Companion charge with the king's departure checked separately
+gaugamela,wings_hold_first,hold,Persian left remains unbroken until the centre collapses
+gaugamela,wings_hold_first_r,hold,Mazaeus still fighting when the centre goes
+hastings,breton_rout,flight,First uncontrolled Breton flight before pursuit and rally distinct from later feints
+hydaspes,son_destroyed,destruction,Sortie destroyed after contact with losses and captures identified
+hydaspes,cav_defeated,defeat,Left cavalry loses the cavalry encounter
+hydaspes,phalanx_holds,hold,Phalanx withstands the elephant attack
+hydaspes,elephants_run,panic,Elephants turn back and damage their own side
+leuctra,spartan_right_routs,flight,King's wing breaks under the Theban column
+leuctra,spartiates_break_window,flight,Guard gives way after contact before the general retreat
+leuctra,boeotian_right_unbroken,hold,Refused wing remains unbroken
+leuctra,spartan_cav_first,defeat,Spartan horse beaten before phalanx contact
+marathon,persian_w_routs,defeat,West wing loses its fight before the centre
+marathon,persian_e_routs,defeat,East wing loses its fight before the centre
+marathon,persian_centre_routs,flight,Centre breaks after both wings turn inward
+marathon,centre_broken,flight,Greek centre breaks and is pursued inland
+pharsalus,pom_cav_routed,flight,Horse turns and flees to refuge
+pharsalus,fourth_line_holds,hold,Six cohorts withstand the cavalry
+pharsalus,cae_cav_gives_ground,withdrawal,Caesar's horse gives ground a short distance under pressure
+pharsalus,pom_left_routs,flight,Surrounded left flees first
+pharsalus,pom_centre_breaks,flight,Centre flees after the left
+pharsalus,pom_right_breaks,flight,Right also flees
+pharsalus,pompey_leaves,withdrawal,Pompey leaves for camp after cavalry flight with the escort a proxy
+pydna,gaps_then_rout,flight,Phalanx breaks after gaps open
+thermopylae,phocians_routed,withdrawal,Phocians abandon the path at dawn
+waterloo,lhs_holds_midday,hold,Baring's garrison remains effective at the farm through 17:15
+waterloo,derlon_repulsed,repulse,Columns advance and are repulsed with the stated rout share checked separately
+waterloo,union_destroyed,destruction,Union Brigade cut up after the countercharge with the extent of destruction disputed
+waterloo,guard_repulsed,flight,Middle Guard recoil includes an explicit demand for half to rout
+zama,car_cav_r_routed,repulse,Laelius drives off the Carthaginian horse
+zama,car_cav_l_routed,repulse,Masinissa drives off the Numidian allies
+zama,eleph_spent,defeat,Elephant attack spent or routed
+zama,mercs_break,defeat,Hastati defeat the mercenaries after contact
+zama,rom_hast_holds,hold,Hastati endure the action and are recalled to re-form
