@@ -49,7 +49,7 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   assert.ok(live.summary.checks.every(c => !('weight_points' in c) && !('points_earned' in c) && !('closeness' in c)));
   assert.equal(end.ended, true);
   const { checks, fidelity, scoring_version } = end.summary;
-  assert.equal(scoring_version, 'historical-v3.6');
+  assert.equal(scoring_version, 'historical-v3.7');
   assert.deepEqual(end.summary.outcome_checks, []);
   assert.equal(end.summary.outcome_ceiling, 100);
   assert.equal(end.summary.weighted_fidelity, fidelity);
@@ -75,6 +75,34 @@ test('completed WASM summaries allocate 100 points by evidence and grade', { ski
   near(sum(checks, 'weight_points'), 100);
   near(sum(checks, 'points_earned'), fidelity);
   near(fidelity, 50 + 25 / 2 + 25 / 6 + 25 / 24 + 25 * Math.exp(-0.5));
+});
+
+test('legacy winner checks leave live and final rows, points and pass counts unchanged', { skip }, async () => {
+  const before = { id: 'prisoners', grade: 'A', kind: 'losses', side: 'gr', count: 'captured', absolute: true, min: 900 };
+  const after = { id: 'deaths', grade: 'C', kind: 'losses', side: 'gr', count: 'killed', absolute: true, min: 1 };
+  const options = { order: 'surrender', grading: { losses: 1, physical: 0, objective: 100 } };
+  const reference = await fixture([before, after], options);
+  const checks = await panelRenderer();
+  const sides = await panelRenderer('sides');
+  // A matching and a mismatching expectation must both disappear. An
+  // objective with a large weight would otherwise dominate the result.
+  for (const side of ['pe', 'gr']) {
+    const winner = { id: 'expected_victor', grade: 'A', kind: 'winner', side };
+    const { live, end } = await fixture([before, winner, after], options);
+    for (const [frame, base] of [[live, reference.live], [end, reference.end]]) {
+      assert.deepEqual(frame.summary.checks, base.summary.checks);
+      assert.equal(checks(frame.summary), checks(base.summary));
+      assert.doesNotMatch(checks(frame.summary), /expected_victor|Winner|Persians/);
+    }
+    assert.doesNotMatch(sides(live.summary), /Winner/);
+    assert.equal(end.summary.summary.winner, 'pe');
+    assert.match(sides(end.summary), /Winner · Persians .*\(unscored\)/);
+    near(end.summary.weighted_fidelity, 75);
+    near(end.summary.fidelity, 75);
+    const html = checks(end.summary);
+    assert.match(html, /prisoners<\/td><td class="points">75\.00 \/ 75\.00</);
+    assert.match(html, /deaths<\/td><td class="points">0\.00 \/ 25\.00</);
+  }
 });
 
 test('outcome credit caps the final score without changing the point breakdown', { skip }, async () => {
