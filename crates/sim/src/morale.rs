@@ -2022,6 +2022,9 @@ impl World {
             let side = e.side;
             let pos = e.pos;
             let (retreat, refuge) = self.retreat_route(i);
+            // A second enemy beyond the camp cannot deny entry either.
+            let camp_in_reach = self.tun.refuge_safe_k > 0.0
+                && refuge.is_some_and(|(p, r, embark)| !embark && pos.dist(p) <= r + 120.0);
             let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let (mut near, mut blocked, mut cav) = (false, false, false);
             // The initial flight heading bends away from the nearest enemy.
@@ -2048,7 +2051,7 @@ impl World {
                 if !blocked && d < 120.0 && o.men > 0.3 * my_men {
                     let bearing = (o.pos - pos).norm();
                     // The adjusted heading can never point at the nearest foe.
-                    blocked = if fleeing && e.nearest_enemy.is_some_and(|(k, _)| k == j) {
+                    blocked = if fleeing && (camp_in_reach || e.nearest_enemy.is_some_and(|(k, _)| k == j)) {
                         bearing.dot(retreat) > 0.7 && self.bars_direct_retreat(j as usize, pos, retreat, refuge)
                     } else {
                         bearing.dot(flight) > 0.7
