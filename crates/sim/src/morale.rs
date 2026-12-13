@@ -1936,6 +1936,42 @@ impl World {
         self.event("surrender", side, cmd, i as i32, text);
     }
 
+    /// The route home, before local avoidance. Movement and surrender
+    /// must agree on which way the fugitives are trying to go.
+    pub(crate) fn retreat_route(&self, i: usize) -> (V2, Option<(V2, f32, bool)>) {
+        let e = &self.els[i];
+        let side = &self.sides[e.side as usize];
+        let refuge = self.cmds[e.cmd].refuge.or(side.refuge);
+        let retreat = match refuge {
+            Some((p, r, _)) if e.pos.dist(p) > r * 0.5 => (p - e.pos).norm(),
+            _ => side.retreat,
+        };
+        (retreat, refuge)
+    }
+
+    /// A line across the direct retreat still leaves a way out if either of
+    /// clear_flight's 45-degree detours within the retreat cone misses its ranks.
+    fn bars_direct_retreat(&self, j: usize, pos: V2, retreat: V2, refuge: Option<(V2, f32, bool)>) -> bool {
+        let b = self.obb_of(j);
+        let across = |h: V2| {
+            let Some((lo, hi)) = b.seg_span(pos, pos + h * 120.0) else { return false };
+            if hi <= lo {
+                return false;
+            }
+            // Clip each candidate route at its first entry to a safe camp.
+            if let Some((p, r, false)) = refuge {
+                if self.tun.refuge_safe_k > 0.0 {
+                    let closest = pos + h * (p - pos).dot(h).clamp(0.0, lo * 120.0);
+                    if closest.dist(p) <= r {
+                        return false;
+                    }
+                }
+            }
+            true
+        };
+        across(retreat) && across((retreat + retreat.perp()).norm()) && across((retreat - retreat.perp()).norm())
+    }
+
     /// The expectation of quarter affects willingness to give up. Once
     /// surrender is accepted every remaining soldier becomes a prisoner.
     pub fn surrender_phase(&mut self) {
@@ -1979,10 +2015,10 @@ impl World {
             }
             let side = e.side;
             let pos = e.pos;
-            let retreat = self.sides[side as usize].retreat;
+            let (retreat, refuge) = self.retreat_route(i);
             let mounted = matches!(e.kind, Kind::Cavalry | Kind::Chariot);
             let (mut near, mut blocked, mut cav) = (false, false, false);
-            // the direction the fugitives actually run (as in movement): rearward, away from the nearest enemy
+            // The initial flight heading bends away from the nearest enemy.
             let my_men = e.men;
             let flight = match e.nearest_enemy {
                 Some((j, d)) if d < 300.0 => (retreat + (pos - self.els[j as usize].pos).norm()).norm(),
@@ -2003,8 +2039,14 @@ impl World {
                     near = true;
                 }
                 // the way out is barred only by a real body standing across the line of flight
-                if d < 120.0 && (o.pos - pos).norm().dot(flight) > 0.7 && o.men > 0.3 * my_men && !o.state.fleeing() {
-                    blocked = true;
+                if !blocked && d < 120.0 && o.men > 0.3 * my_men {
+                    let bearing = (o.pos - pos).norm();
+                    // The adjusted heading can never point at the nearest foe.
+                    blocked = if fleeing && e.nearest_enemy.is_some_and(|(k, _)| k == j) {
+                        bearing.dot(retreat) > 0.7 && self.bars_direct_retreat(j as usize, pos, retreat, refuge)
+                    } else {
+                        bearing.dot(flight) > 0.7
+                    };
                 }
                 if d < 100.0 && matches!(o.kind, Kind::Cavalry | Kind::Chariot) && !mounted {
                     cav = true;

@@ -358,12 +358,7 @@ impl World {
             let e = &self.els[i];
             let ut = &self.reg.unit_types[e.ut];
             let f = &self.reg.formations[e.form];
-            let refuge = self.cmds[e.cmd].refuge.or(self.sides[e.side as usize].refuge);
-            // fugitives make for their refuge if the side has one
-            let retreat = match refuge {
-                Some((p, r, _)) if e.pos.dist(p) > r * 0.5 => (p - e.pos).norm(),
-                _ => self.sides[e.side as usize].retreat,
-            };
+            let (retreat, refuge) = self.retreat_route(i);
             let to_refuge = refuge.map(|(p, r, _)| e.pos.dist(p) > r).unwrap_or(false);
             // (line_charge_k) the facing a formed body closing with the enemy front keeps: square
             // to the face before it (set below), instead of its direction of march
