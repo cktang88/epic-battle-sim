@@ -23,23 +23,24 @@ fn sample_at<T: Copy>(times: &[f32], samples: &[Option<T>], at: f32, lerp: impl 
 
 impl History {
     // Select the same recorded tick for both parts, even when scoring an
-    // earlier checkpoint after a battle has ended.
-    fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32], surrendered: &[f32]) -> f32 {
-        let sample = |series: &[f32]| series.get(i).copied().unwrap_or(0.0);
+    // earlier checkpoint after a battle has ended. A manually supplied
+    // history may have a timestamp without a reading for this count.
+    fn loss_at(i: usize, count: Option<&str>, casualties: &[f32], killed: &[f32], captured: &[f32], surrendered: &[f32]) -> Option<f32> {
+        let sample = |series: &[f32]| series.get(i).copied();
         match count {
             Some("killed") => sample(killed),
             Some("captured") => sample(captured),
             Some("surrendered") => sample(surrendered),
-            Some("killed_captured") => sample(killed) + sample(captured),
+            Some("killed_captured") => Some(sample(killed)? + sample(captured)?),
             _ => sample(casualties),
         }
     }
 
-    fn side_loss_at(&self, s: usize, i: usize, count: Option<&str>) -> f32 {
+    fn side_loss_at(&self, s: usize, i: usize, count: Option<&str>) -> Option<f32> {
         Self::loss_at(i, count, &self.side_losses[s], &self.side_killed[s], &self.side_captured[s], &self.side_surrendered[s])
     }
 
-    fn cmd_loss_at(&self, c: usize, i: usize, count: Option<&str>) -> f32 {
+    fn cmd_loss_at(&self, c: usize, i: usize, count: Option<&str>) -> Option<f32> {
         Self::loss_at(i, count, &self.cmd_losses[c], &self.cmd_killed[c], &self.cmd_captured[c], &self.cmd_surrendered[c])
     }
 }
@@ -568,27 +569,36 @@ impl World {
                         let ci = self.cmd_ix.get(c).copied().unwrap_or(0);
                         (self.hist.cmd_loss_at(ci, i, count.as_deref()), self.cmds[ci].men0)
                     } else {
-                        (0.0, 1.0)
+                        (None, 1.0)
                     };
-                    let v = if *absolute { l } else { l / base.max(1.0) };
-                    (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                    if let Some(l) = l {
+                        let v = if *absolute { l } else { l / base.max(1.0) };
+                        (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                    } else {
+                        measured = "no count observation at the requested time".into();
+                        (false, -1.0)
+                    }
                 }
                 CheckTest::LossRatio { a, b, min, max, count, .. } => {
                     let i = count_index.unwrap();
                     // a side id, or else a command id (micro tests comparing two bodies of one side)
                     let loss = |k: &str| match self.side_idx(k) {
                         Some(s) => self.hist.side_loss_at(s, i, count.as_deref()),
-                        None => self.cmd_ix.get(k).map_or(0.0, |&c| self.hist.cmd_loss_at(c, i, count.as_deref())),
+                        None => self.cmd_ix.get(k).and_then(|&c| self.hist.cmd_loss_at(c, i, count.as_deref())),
                     };
-                    let (la, lb) = (loss(a), loss(b));
-                    // In particular, no surrenders on either side cannot
-                    // establish a historical ratio. Never invent a prisoner.
-                    if lb <= 0.0 {
-                        measured = format!("undefined ratio: zero {} for {b}", count.as_deref().unwrap_or("casualties"));
-                        (false, -1.0)
-                    } else {
-                        let v = la / lb;
-                        (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                    match (loss(a), loss(b)) {
+                        (Some(la), Some(lb)) if lb > 0.0 => {
+                            let v = la / lb;
+                            (min.map(|m| v >= m).unwrap_or(true) && max.map(|m| v <= m).unwrap_or(true), v)
+                        }
+                        (Some(_), Some(_)) => {
+                            measured = format!("undefined ratio: zero {} for {b}", count.as_deref().unwrap_or("casualties"));
+                            (false, -1.0)
+                        }
+                        _ => {
+                            measured = "no count observation at the requested time".into();
+                            (false, -1.0)
+                        }
                     }
                 }
                 CheckTest::Routs { command, from, to, frac, never } => {
