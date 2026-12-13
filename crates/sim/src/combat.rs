@@ -3979,7 +3979,10 @@ impl World {
                 let s0 = -ex.width * 0.5 + k as f32 * segw;
                 let s1 = s0 + segw;
                 if (left > 0.0 && s1 < u - half_y) || (right > 0.0 && s0 > u + half_y) {
-                    ex.seg[k] = ex.seg[k].min(curl);
+                    // Reopening a wing does not instantly advance it by the
+                    // entire depth reached during a previous encounter.
+                    let step = ux.walk * self.dt;
+                    ex.seg[k] = ex.seg[k].min(curl.max(ex.seg[k] - step));
                 }
             }
         }

@@ -478,7 +478,21 @@ impl World {
                 }
                 continue;
             }
-            let nu = ((e.width / front).round() as usize).clamp(1, n);
+            let requested = ((e.width / front).round() as usize).clamp(1, n);
+            // Keep an existing rear rank intact as the line narrows. Rounding
+            // 20 columns down to 19 in a 40-cell line used to move two
+            // cells into a third row, emptying both rear corners. Keep the
+            // complete ranks and shrink their cells until another complete
+            // layout fits. A change of depth or a commanded turn can re-form.
+            let (across, deep) = (l.nu[i] as usize, l.nv[i] as usize);
+            let nu = if k3 && f.formed_order() && l.live[i] && deep > 1 && n % requested != 0
+                && across * deep == n && requested < across
+                && (e.depth - deep as f32 * l.cd[i]).abs() < 1e-3
+            {
+                across
+            } else {
+                requested
+            };
             let nv = n.div_ceil(nu);
             let cw = e.width.max(0.5) / nu as f32;
             let cd = e.depth.max(0.5) / nv as f32;
