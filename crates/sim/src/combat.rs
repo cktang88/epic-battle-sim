@@ -2714,6 +2714,7 @@ impl World {
                 let key = (i as u32, j as u32);
                 match self.engagements.get(&key).map(|g| g.state) {
                     Some(EngState::Standoff) => {
+                        self.hold_lap(i, j);
                         self.engage_standoff(i, j);
                         continue;
                     }
@@ -2729,6 +2730,7 @@ impl World {
                     None => {}
                 }
             } else if self.els[i].lull_left > 0.0 || self.els[j].lull_left > 0.0 {
+                self.hold_lap(i, j);
                 if crate::dbg_env("BSIM_DEBUG_MTERMS").is_some() {
                     for y in [i, j] {
                         let e = &self.els[y];
@@ -3235,8 +3237,8 @@ impl World {
             return;
         }
         // envelopment: the unengaged overhang of a wider line wheels in on the enemy flank (Cannae curl)
-        self.overhang_wrap(a, b, w, &mut rng);
-        self.overhang_wrap(b, a, w, &mut rng);
+        self.overhang_wrap(a, b, w, Some(&mut rng));
+        self.overhang_wrap(b, a, w, Some(&mut rng));
         if !self.els[a].active() || !self.els[b].active() {
             return;
         }
@@ -3743,8 +3745,22 @@ impl World {
         p * (left.min(ey.depth) + right.min(ey.depth)) / w.max(1.0)
     }
 
-    /// If x's frontage overlaps y's beyond the engaged width, x's free wing files curl around y's flank.
-    fn overhang_wrap(&mut self, x: usize, y: usize, w: f32, rng: &mut crate::rng::Rng) {
+    /// A pause in the blows does not withdraw files still beside the same opponent.
+    fn hold_lap(&mut self, i: usize, j: usize) {
+        if self.tun.lap_wheel_k <= 0.0 || !self.els[j].contacts.iter().any(|c| c.0 == i as u32)
+            || self.obb_of(i).gap(&self.obb_of(j)) >= 2.5
+        {
+            return;
+        }
+        for (x, y) in [(i, j), (j, i)] {
+            if self.els[x].lap_opponent.contains(&(y as u32)) {
+                self.overhang_wrap(x, y, 0.0, None);
+            }
+        }
+    }
+
+    /// With no roll, only check which already wheeled wings can stay in place.
+    fn overhang_wrap(&mut self, x: usize, y: usize, w: f32, rng: Option<&mut crate::rng::Rng>) {
         let ex = &self.els[x];
         let ey = &self.els[y];
         let fx = &self.reg.formations[ex.form];
@@ -3872,6 +3888,15 @@ impl World {
                 right = 0.0;
             }
         }
+        let Some(rng) = rng else {
+            let ex = &mut self.els[x];
+            for (k, over) in [left, right].into_iter().enumerate() {
+                if over > 0.0 && ex.lap_opponent[k] == y as u32 && ex.lap_wheel[k][1] > 0.0 {
+                    ex.lap_hit[k] = true;
+                }
+            }
+            return;
+        };
         let overhang = (left + right).min(ex.width - w).max(0.0);
         if overhang < 8.0 {
             return;
@@ -3890,6 +3915,13 @@ impl World {
             for (k, (over, hinge)) in [(left, u - half_y), (right, u + half_y)].into_iter().enumerate() {
                 if over <= 0.0 {
                     continue;
+                }
+                if ex.lap_opponent[k] != y as u32 {
+                    if ex.lap_hit[k] {
+                        continue;
+                    }
+                    ex.lap_opponent[k] = y as u32;
+                    ex.lap_wheel[k][1] = 0.0;
                 }
                 if !ex.lap_hit[k] {
                     ex.lap_wheel[k][1] = (ex.lap_wheel[k][1] + rate * dt).min(std::f32::consts::FRAC_PI_2);

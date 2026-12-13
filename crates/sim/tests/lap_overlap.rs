@@ -49,3 +49,30 @@ fn lap_open_and_narrows() {
     assert_eq!(eng_n, 0.0, "narrows: no flank lap");
     assert!(ovl_n < 1.0, "narrows: enemy overlap {ovl_n} m2s");
 }
+
+#[test]
+fn a_pause_holds_the_same_flank_without_inflicting_more_blows() {
+    let mut w = battlesim::World::from_json(include_str!("../../../scenarios/tests/lap_open.json")).unwrap();
+    w.tun.lap_wheel_k = 1.0;
+    w.tun.engage_k = 0.0;
+    while w.t < 460.0 {
+        w.step();
+    }
+    let x = w.els.iter().position(|e| e.lap_wheel.iter().all(|wing| wing[1] > 0.0)).unwrap();
+    let y = w.els[x].lap_opponent[0] as usize;
+    let angles = w.els[x].lap_wheel;
+    assert_eq!(w.els[x].lap_opponent, [y as u32; 2]);
+    for _ in 0..5 {
+        w.step();
+        assert!(w.els[x].lull_left > 0.0 || w.els[y].lull_left > 0.0);
+        assert_eq!(w.els[x].lap_wheel, angles);
+        assert_eq!(w.els[y].wrap_men, 0.0);
+        assert!(w.els[y].wrap_by.is_empty());
+    }
+    // A pause beside another body cannot keep this wing around a lost opponent.
+    w.els[x].lap_opponent[0] = u32::MAX;
+    w.step();
+    w.step();
+    assert!(w.els[x].lap_wheel[0][1] < angles[0][1]);
+    assert_eq!(w.els[x].lap_wheel[1], angles[1]);
+}

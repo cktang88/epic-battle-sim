@@ -327,6 +327,8 @@ pub struct Element {
     /// at the base pace on a tick the wing wraps no flank), and whether it wrapped this tick
     pub lap_wheel: [[f32; 2]; 2],
     pub lap_hit: [bool; 2],
+    /// Opponent around which each wing has wheeled. A pause can hold that angle only against that body.
+    pub lap_opponent: [u32; 2],
     pub nearest_enemy: Option<(u32, f32)>,
     /// Nearest non-fleeing enemy within this element's frontal corridor (score-weighted).
     pub front_enemy: Option<(u32, f32)>,
@@ -1726,6 +1728,7 @@ impl World {
                 wrap_by: vec![],
                 lap_wheel: [[0.0; 2]; 2],
                 lap_hit: [false; 2],
+                lap_opponent: [u32::MAX; 2],
                 nearest_enemy: None,
                 front_enemy: None,
                 melee_any: false,
