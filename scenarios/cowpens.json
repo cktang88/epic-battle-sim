@@ -693,14 +693,12 @@
    "from": "tarleton",
    "order": {
     "kind": "attack",
-    "target": [
-     1200,
-     850
-    ],
+    "target": "howard",
     "deploy": "keep",
     "pace": "quick",
     "immediate": true
    },
+   "sourced_note": "Tarleton (1787), pp. 216–17, describes dislodging the militia, closing with the Continentals and following them as they fell back (docs/research/audit/circ_cowpens_report.md, phases P3–P5). The reconstructed order keeps the line advancing through the rifle and militia screens toward Howard's command. A fixed point on the crest ceases to represent that line when it withdraws.",
    "note": "Tarleton forms and advances at once, without waiting for the 71st"
   },
   {
@@ -762,17 +760,20 @@
    "order": {
     "kind": "attack",
     "target": [
-     880,
-     860
+     1000,
+     850
     ],
     "via": [
      [
-      860,
-      1300
+      925,
+      1100
      ]
     ],
+    "deploy": "line",
+    "facing": 45,
     "pace": "quick"
    },
+   "sourced_note": "The 71st passed the 7th's left and threatened Howard's right (Tarleton, 1787, p. 217, and Howard in Moncure, pp. 127–29, discussed in docs/research/audit/cowpens_source_check.md and docs/research/conduct/cowpens.md §4.6). The route passes just west of the 7th's original frontage, then turns northeast toward the Virginians at the west end of Howard's line (x 1033). The waypoints, line deployment, bearing and issue time are estimates.",
    "note": "71st sent forward around the British left"
   },
   {
