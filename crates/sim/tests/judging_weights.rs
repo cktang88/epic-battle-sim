@@ -1,5 +1,8 @@
 //! Exercise the per-run closeness that feeds the weighted score, using synthetic observations.
-use battlesim::{fidelity::EngMin, geom::V2, world::Disposition, CheckResult, World};
+use battlesim::{
+    fidelity::{checkpoint_weight_points, weighted_fidelity, EngMin},
+    geom::V2, world::Disposition, CheckResult, World,
+};
 use serde_json::json;
 
 fn scene() -> serde_json::Value {
@@ -145,22 +148,65 @@ fn soft_physical_checks_use_the_full_gaussian() {
 }
 
 #[test]
-fn shape_cannot_hide_a_misplaced_centre_and_winner_credit_is_binary() {
+fn shape_cannot_hide_a_misplaced_centre() {
     let mut w = fixture(json!([
         {"id":"block","kind":"disposition","command":"left","at":"08:00",
-         "pos":[100,100],"pos_sd":100,"front":100,"depth":20,"facing":0},
-        {"id":"winner","kind":"winner","side":"a"}
+         "pos":[100,100],"pos_sd":100,"front":100,"depth":20,"facing":0}
     ]));
     w.hist.t.push(0.0);
     w.hist.cmd_disp[0].push(Some(Disposition { front: 100., depth: 20., ..Default::default() }));
     w.hist.cmd_pos[0].push(Some(V2::new(300., 100.)));
-    w.winner = Some(1);
     let r = w.evaluate();
     assert!(!r[0].pass);
     assert_credit(&r[0], (-2.0_f32).exp());
-    assert_credit(&r[1], 0.0);
-    w.winner = Some(0);
-    assert_credit(&w.evaluate()[1], 1.0);
+}
+
+#[test]
+fn winner_labels_leave_observations_and_objective_evidence_unchanged() {
+    for expected in [None, Some("a"), Some("b")] {
+        let mut checks = vec![
+            json!({"id":"meeting","grade":"A","kind":"contact","command":"left"}),
+            json!({"id":"collapse","grade":"A","kind":"army_breaks","side":"a"}),
+        ];
+        if let Some(side) = expected {
+            checks.insert(1, json!({"id":"victory","grade":"A","kind":"winner","side":side}));
+        }
+        let mut w = fixture(json!(checks));
+        w.grading.physical = 0.0;
+        w.sides[0].broken_t = Some(60.0);
+        let ids: Vec<_> = w.checkpoints.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(ids, ["meeting", "collapse"]);
+        for (winner, label) in [(Some(0), Some("a")), (Some(1), Some("b")), (None, None)] {
+            w.winner = winner;
+            assert_eq!(w.summary().winner.as_deref(), label);
+            let results = w.evaluate();
+            assert!(results.iter().all(|r| r.id != "victory"));
+            assert_eq!(results[0].id, "meeting");
+            assert_eq!(results[1].id, "collapse");
+            assert!(!results[0].pass && results[1].pass);
+            // Each aspect has a single grade-A observation. A winner label
+            // would double the evidence for the objective if it survived.
+            let points = checkpoint_weight_points(&w.grading, &results);
+            assert_eq!(&points[..2], &[50.0, 50.0]);
+            assert_eq!(weighted_fidelity(&points, results.iter().map(CheckResult::closeness)), 50.0);
+        }
+    }
+}
+
+#[test]
+fn legacy_winner_fields_and_ids_are_validated_before_filtering() {
+    for (checks, reason) in [
+        (json!([{"id":"win","kind":"winner","side":"missing"}]), "unknown side"),
+        (json!([{"id":"win","kind":"winner","side":"a","grade":"A+"}]), "unknown grade"),
+        (json!([{"id":"win","kind":"winner","side":"a","aspect":"objectve"}]), "unknown aspect"),
+        (json!([{"id":"win","kind":"winner","side":"a"},
+                {"id":"win","kind":"army_breaks","side":"b"}]), "duplicate"),
+    ] {
+        let mut s = scene();
+        s["checkpoints"] = checks;
+        let error = World::from_json(&s.to_string()).err().expect("invalid winner accepted");
+        assert!(error.contains(reason), "{error}");
+    }
 }
 
 #[test]
@@ -200,8 +246,6 @@ fn the_open_end_of_a_forbidden_window_is_not_an_escape_route() {
 #[test]
 fn malformed_weighting_and_empty_observations_are_rejected() {
     for cp in [
-        json!({"kind":"winner","side":"a","grade":"A+"}),
-        json!({"kind":"winner","side":"a","aspect":"objectve"}),
         json!({"kind":"disposition","command":"left","at":"08:01"}),
         json!({"kind":"disposition","command":"left","at":"08:01","pos":[0,0],"pos_sd":0}),
         json!({"kind":"position","command":"left","at":"08:00:65","pos":[0,0]}),

@@ -34,21 +34,25 @@ fn fixture(grading: Value) -> Result<World, String> {
 }
 
 #[test]
-fn nine_thousand_deaths_against_forty_thousand_caps_a_winning_run_at_22_5() {
+fn nine_thousand_deaths_against_forty_thousand_caps_either_winner_at_22_5() {
     let mut w = fixture(json!({"outcome_checks":["dead"]})).unwrap();
-    w.winner = Some(1);
     w.hist.t.push(0.0);
     w.hist.side_killed[0].push(9000.0);
-    let checks = w.evaluate();
-    assert!(checks[0].pass);
-    let points = checkpoint_weight_points(&w.grading, &checks);
-    let weighted = weighted_fidelity(&points, checks.iter().map(CheckResult::closeness));
-    let cap = outcome_ceiling(&w.grading, &checks);
-    assert!(weighted > 30.0);
-    assert!((cap - 22.5).abs() < 0.0001);
-    assert_eq!(outcome_ceiling(&w.grading, &checks[..1]), 0.0);
-    assert_eq!(outcome_ceiling(&Grading::default(), &checks), 100.0);
-    assert_eq!(outcome_ceiling(&fixture(json!({})).unwrap().grading, &checks), 100.0);
+    let defaults = fixture(json!({})).unwrap().grading;
+    for winner in [Some(0), Some(1), None] {
+        w.winner = winner;
+        let mut checks = w.evaluate();
+        assert!(checks.iter().all(|c| c.id != "win"));
+        let points = checkpoint_weight_points(&w.grading, &checks);
+        let weighted = weighted_fidelity(&points, checks.iter().map(CheckResult::closeness));
+        let cap = outcome_ceiling(&w.grading, &checks);
+        assert!(weighted > 30.0);
+        assert!((weighted.min(cap) - 22.5).abs() < 0.0001);
+        assert_eq!(outcome_ceiling(&Grading::default(), &checks), 100.0);
+        assert_eq!(outcome_ceiling(&defaults, &checks), 100.0);
+        checks.retain(|c| c.id != "dead");
+        assert_eq!(outcome_ceiling(&w.grading, &checks), 0.0);
+    }
 }
 
 #[test]
