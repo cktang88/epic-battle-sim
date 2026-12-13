@@ -67,6 +67,33 @@ fn recoil_halts_short_of_the_edge_or_a_cliff_and_rejoins_after_reforming() {
 }
 
 #[test]
+fn only_a_recoil_takes_its_blocked_halt_as_the_reforming_station() {
+    for recoil in [false, true] {
+        let mut w = World::from_json(include_str!("../../../scenarios/tests/cav_vs_square.json")).unwrap();
+        w.lattice_step();
+        // Within half a frontage of the goal, the last march made no
+        // progress through the supporting line. The way is now clear.
+        let horse = &mut w.els[0];
+        let halt = horse.pos;
+        let goal = halt + V2::new(0., 20.);
+        horse.goal = goal;
+        horse.recoil = recoil;
+        horse.mode = Mode::Withdraw;
+        horse.act = Act::Moving;
+        horse.phs.last_march = true;
+        horse.phs.last_net = V2::ZERO;
+        w.rebuild_grid();
+        w.movement_phase();
+        let horse = &w.els[0];
+        assert_eq!(horse.mode, Mode::Hold);
+        assert_eq!(horse.recoil_t > w.t, recoil);
+        assert_eq!(horse.goal, if recoil { halt } else { goal });
+        w.decide();
+        assert_eq!(w.els[0].act, if recoil { Act::Idle } else { Act::Moving });
+    }
+}
+
+#[test]
 fn expired_approach_opens_the_local_gap_before_turning() {
     let mut w = approaching();
     // This turn belongs to the attack. A recoil lasts beyond the

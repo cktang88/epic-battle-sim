@@ -662,6 +662,12 @@ impl World {
                     Mode::Hold if station => e.act = Act::Idle,
                     Mode::Move | Mode::Withdraw => {
                         if e.act != Act::Charging && e.act != Act::Pursuing && e.act != Act::Milling && e.act != Act::Evading {
+                            if held_at && e.mode == Mode::Withdraw && e.recoil {
+                                // As in march_hold, reform where the recoil was stopped.
+                                // A Hold on the blocked point would turn the riders back
+                                // toward it each time they try to dress their ranks.
+                                e.goal = e.pos;
+                            }
                             e.mode = Mode::Hold;
                             e.act = Act::Idle;
                             if e.recoil && e.recoil_t <= 0.0 {
