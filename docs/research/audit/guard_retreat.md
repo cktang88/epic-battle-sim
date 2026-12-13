@@ -53,6 +53,16 @@ Neither reversal pair returned. In seed 4 at 13:06:42 the guard kept charging th
 
 In seed 1 the king’s wound coincided with guard flight, leaving the order of those events unresolved. At 14:30 only 7,000 allies and 499 horse stood in camp. The inner mora rallied there at 14:33:50, then 542 guards rallied at 14:35:02. They withdrew toward (1484, 5041), ending the stand at 14:45:34. The Boeotians took camp at 15:06.
 
+## Intermediate ranks build (`67c9e1c`)
+
+This CLI (SHA-256 prefix `dc922ceadb7e`) matched all four first column contact times above. In seed 4 the guard kept charging at 13:06:42 and was idle for only 17 of the same 943 ticks. In seed 1 the wavering guard stayed idle under Attack from 15:26:28 to 16:00.
+
+Only seed 3 ended in a Boeotian victory. The king was wounded at 15:48:10. The army broke at 15:51, diverting the allies from camp. The guard began moving toward an off-map goal at 15:53:06 and routed at 15:57:38. Camp was empty of formed troops at 16:00. The guard never entered camp in any of the four runs.
+
+## Final build
+
+The seed 4 snapshot files were identical for `dress` (SHA-256 prefix `688ab3676605`) and `grid` (`bdbbf5ed508f`). The guard’s **99-minute wait** under Attack began at 13:06:06. Outer right #11 blocked the lines to both the column and the Band before the guard could charge the column. The line between the guard and column centres opened around 14:04:16, but the column stayed 114–192 m away during that opening. The first clear line within the 70 m charge limit came at 14:45:20. The guard charged two seconds later, made contact with the column at 14:45:54 and first exchanged blows with it at 14:46:08.
+
 ## Reproduction
 
 Use the matching CLI and scenario. The [supplement](../../../scripts/analysis/guard_retreat.py) prints one JSON object per file with times in seconds from 13:00. It requires every tick from deployment. Missing event fields indicate no observation. Camp totals count formed body centres, with zero groups omitted. The [independent audit](../../../scripts/analysis/leuctra_audit.py) supplies the flight and retention rules. Both leave historical scoring unchanged.
